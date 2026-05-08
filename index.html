@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Illuminate Tech Studios | Eva Khoza - Web, CRM & Analytics</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js for 3D background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        /* Same CSS as previous version - keeping all styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1e1e2a;
+            line-height: 1.6;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        :root {
+            --pastel-lavender: #e6d9f2;
+            --pastel-violet: #d8bfd8;
+            --pastel-purple: #c9b0d6;
+            --pastel-blue: #b5d0e6;
+            --pastel-lilac: #d5c5e0;
+            --consultation: #d4e0d4;
+            --analytics: #e0d4e8;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(230, 217, 242, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        }
+        
+        header {
+            padding: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: transparent;
+        }
+        
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue), var(--pastel-lavender));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo p {
+            font-size: 0.8rem;
+            color: var(--pastel-purple);
+            letter-spacing: 2px;
+            margin-top: -5px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav ul li a {
+            text-decoration: none;
+            color: #1e1e2a;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+        
+        nav ul li a:hover {
+            color: var(--pastel-purple);
+        }
+        
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--pastel-violet), var(--pastel-blue));
+            transition: width 0.3s;
+        }
+        
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+        
+        .hero {
+            padding: 80px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 40px 0;
+            padding: 60px;
+            border: 2px solid rgba(230, 217, 242, 0.6);
+        }
+        
+        .hero-content h2 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: #1e1e2a;
+        }
+        
+        .hero-content h2 span {
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            font-size: 2.5rem;
+        }
+        
+        .hero-content p {
+            font-size: 1.1rem;
+            color: #2a2a3a;
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+        
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-item {
+            text-align: left;
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .stat-label {
+            color: #5a4a6a;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .hero-image img {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 30px 50px rgba(200, 180, 220, 0.3);
+            animation: float 6s infinite ease-in-out;
+            border: 4px solid rgba(230, 217, 242, 0.6);
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px) rotateY(0deg); }
+            50% { transform: translateY(-15px) rotateY(5deg); }
+            100% { transform: translateY(0px) rotateY(0deg); }
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            margin-right: 15px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-purple));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(200, 180, 220, 0.6);
+        }
+        
+        .btn-outline {
+            border: 2px solid var(--pastel-purple);
+            color: var(--pastel-purple);
+            background: transparent;
+        }
+        
+        .btn-outline:hover {
+            background: var(--pastel-purple);
+            color: white;
+        }
+        
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+        
+        .btn-whatsapp:hover {
+            background: #128C7E;
+            transform: translateY(-3px);
+        }
+        
+        .btn-consult {
+            background: linear-gradient(135deg, #b8d4b8, #9ac09a);
+            color: #2a4a2a;
+        }
+        
+        .btn-analytics {
+            background: linear-gradient(135deg, #c8b8e0, #b09ac8);
+            color: #2a2a4a;
+        }
+        
+        .about {
+            padding: 60px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 40px 0;
+            border: 2px solid rgba(230, 217, 242, 0.6);
+        }
+        
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        
+        .about-badge {
+            display: inline-block;
+            background: rgba(230, 217, 242, 0.3);
+            color: var(--pastel-purple);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .about-content h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #1e1e2a;
+            position: relative;
+        }
+        
+        .about-content h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pastel-violet), var(--pastel-blue));
+        }
+        
+        .about-story p {
+            margin-bottom: 20px;
+            color: #4a4a5a;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+        
+        .about-highlight {
+            background: rgba(230, 217, 242, 0.2);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid var(--pastel-violet);
+            margin: 30px 0;
+        }
+        
+        .about-highlight i {
+            color: var(--pastel-violet);
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+        
+        .about-image {
+            position: relative;
+        }
+        
+        .about-image img {
+            width: 100%;
+            border-radius: 20px;
+            border: 4px solid var(--pastel-lavender);
+        }
+        
+        .about-year {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-blue));
+            padding: 20px;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            border: 4px solid white;
+        }
+        
+        .service-banner {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            margin: 40px 0;
+            border-top: 2px solid rgba(230, 217, 242, 0.6);
+            border-bottom: 2px solid rgba(230, 217, 242, 0.6);
+            overflow: hidden;
+        }
+        
+        .service-scroll {
+            display: flex;
+            gap: 50px;
+            animation: scroll 30s linear infinite;
+            white-space: nowrap;
+        }
+        
+        .service-scroll span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4a3a5a;
+            font-weight: 500;
+        }
+        
+        .service-scroll i {
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .services, .crm, .consultation, .analytics, .pricing, .portfolio, .testimonials, .faq, .contact {
+            padding: 60px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 40px 0;
+            border: 2px solid rgba(230, 217, 242, 0.6);
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue), var(--pastel-lavender));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .section-subtitle {
+            text-align: center;
+            color: #5a4a6a;
+            max-width: 700px;
+            margin: 0 auto 50px;
+            font-size: 1.1rem;
+        }
+        
+        .services-grid, .crm-grid, .consultation-grid, .analytics-grid, .pricing-grid, .testimonials-grid {
+            display: grid;
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .services-grid {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        
+        .service-card, .crm-card, .consultation-card, .analytics-card, .pricing-card, .testimonial-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 40px 30px;
+            border-radius: 20px;
+            transition: all 0.3s;
+            border: 1px solid rgba(230, 217, 242, 0.5);
+            text-align: center;
+        }
+        
+        .service-card:hover, .crm-card:hover, .consultation-card:hover, .analytics-card:hover, .pricing-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--pastel-violet);
+        }
+        
+        .service-icon, .crm-icon, .consultation-icon, .analytics-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-blue));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .service-card h3, .crm-card h3, .consultation-card h3, .analytics-card h3, .pricing-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #1e1e2a;
+        }
+        
+        .consultation-grid, .analytics-grid, .crm-grid, .pricing-grid, .testimonials-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+        
+        .consultation-price, .analytics-price, .crm-price, .price {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+        }
+        
+        .consultation-features, .analytics-features, .crm-features, .pricing-features {
+            list-style: none;
+            margin: 25px 0;
+            text-align: left;
+        }
+        
+        .consultation-features li, .analytics-features li, .crm-features li, .pricing-features li {
+            padding: 10px 0;
+            color: #4a4a5a;
+            border-bottom: 1px solid rgba(200, 180, 220, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .consultation-features li i, .analytics-features li i, .crm-features li i, .pricing-features i {
+            width: 20px;
+        }
+        
+        .consultation-features li i { color: #6a9a6a; }
+        .analytics-features li i { color: #8a6aaa; }
+        .crm-features li i, .pricing-features i { color: var(--pastel-violet); }
+        
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-blue));
+            color: #1e1e2a;
+            padding: 4px 20px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .pricing-card {
+            position: relative;
+        }
+        
+        .pricing-card.popular {
+            border: 2px solid var(--pastel-violet);
+            transform: scale(1.02);
+            background: white;
+        }
+        
+        /* PORTFOLIO STYLES WITH REAL IMAGES */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .portfolio-item {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(230, 217, 242, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .portfolio-item:hover {
+            transform: translateY(-8px);
+            border-color: var(--pastel-violet);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+        }
+        
+        .portfolio-image {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-start;
+        }
+        
+        .portfolio-overlay {
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 20px;
+            width: 100%;
+        }
+        
+        .portfolio-overlay .result-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 8px;
+            color: white;
+        }
+        
+        .portfolio-info {
+            padding: 20px;
+            background: white;
+            flex: 1;
+        }
+        
+        .portfolio-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: #1e1e2a;
+        }
+        
+        .portfolio-category {
+            color: var(--pastel-purple);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: inline-block;
+            background: rgba(200,180,220,0.2);
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+        
+        .portfolio-desc {
+            color: #4a4a5a;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .portfolio-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(200,180,220,0.3);
+        }
+        
+        .portfolio-stat {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .portfolio-stat-number {
+            font-weight: 700;
+            color: var(--pastel-violet);
+            font-size: 1.1rem;
+        }
+        
+        .portfolio-stat-label {
+            font-size: 0.7rem;
+            color: #7a6a8a;
+            text-transform: uppercase;
+        }
+        
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 20px;
+            color: #4a4a5a;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .testimonial-text::before {
+            content: '"';
+            font-size: 3rem;
+            color: var(--pastel-lavender);
+            position: absolute;
+            top: -15px;
+            left: -5px;
+            font-family: serif;
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .author-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .faq-item {
+            margin-bottom: 20px;
+            border: 1px solid rgba(230, 217, 242, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .faq-question {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1e1e2a;
+            background: rgba(255,255,255,0.5);
+        }
+        
+        .faq-question i {
+            color: var(--pastel-violet);
+            transition: transform 0.3s;
+        }
+        
+        .faq-question.active i {
+            transform: rotate(45deg);
+        }
+        
+        .faq-answer {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s;
+            color: #4a4a5a;
+        }
+        
+        .faq-answer.show {
+            padding: 20px;
+            max-height: 200px;
+        }
+        
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 50px;
+        }
+        
+        .contact-info, .contact-form {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(230, 217, 242, 0.5);
+        }
+        
+        .contact-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .contact-details {
+            margin: 30px 0;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: #4a4a5a;
+        }
+        
+        .contact-item i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .contact-item a {
+            color: #4a4a5a;
+            text-decoration: none;
+        }
+        
+        .contact-item a:hover {
+            color: var(--pastel-violet);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .social-link {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--pastel-violet);
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 1px solid rgba(230, 217, 242, 0.5);
+        }
+        
+        .social-link:hover {
+            background: var(--pastel-lavender);
+            transform: translateY(-3px);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(230, 217, 242, 0.5);
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--pastel-violet);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid var(--pastel-lavender);
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            color: var(--pastel-purple);
+            cursor: pointer;
+        }
+        
+        .modal-image {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        footer {
+            background: rgba(255, 255, 255, 0.75);
+            padding: 40px 0;
+            margin-top: 80px;
+            border-top: 2px solid rgba(230, 217, 242, 0.6);
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .footer-logo h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--pastel-violet), var(--pastel-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .footer-links a {
+            color: #5a4a6a;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--pastel-violet);
+        }
+        
+        .copyright {
+            color: var(--pastel-purple);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            nav ul {
+                justify-content: center;
+            }
+            .hero, .about, .services, .crm, .consultation, .analytics, .pricing, .portfolio, .testimonials, .faq, .contact {
+                padding: 30px !important;
+            }
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-stats {
+                justify-content: center;
+            }
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>Illuminate Tech Studios</h1>
+                <p>EVA KHOZA • WEB, CRM & ANALYTICS</p>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">My Story</a></li>
+                    <li><a href="#services">Web</a></li>
+                    <li><a href="#crm">CRM</a></li>
+                    <li><a href="#consultation">Consult</a></li>
+                    <li><a href="#analytics">Analytics</a></li>
+                    <li><a href="#portfolio">Our Work</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </header>
+        
+        <!-- HERO SECTION -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h2>
+                    Your Partner in Digital Growth
+                    <span>Illuminate. Create. Succeed.</span>
+                </h2>
+                <p>I create stunning websites, implement powerful CRM solutions, and provide expert consultations to help your business thrive online.</p>
+                <div class="hero-stats">
+                    <div class="stat-item"><div class="stat-number">2024</div><div class="stat-label">Dream Born</div></div>
+                    <div class="stat-item"><div class="stat-number">24h</div><div class="stat-label">Delivery</div></div>
+                    <div class="stat-item"><div class="stat-number">100%</div><div class="stat-label">Heart</div></div>
+                </div>
+                <div>
+                    <a href="#contact" class="btn btn-primary">Start Your Project <i class="fas fa-arrow-right"></i></a>
+                    <a href="https://wa.me/27659553626" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://via.placeholder.com/400x400/e6d9f2/1e1e2a?text=EVA" alt="Eva Khoza">
+            </div>
+        </section>
+        
+        <!-- ABOUT SECTION -->
+        <section id="about" class="about">
+            <div class="about-grid">
+                <div class="about-content" style="position: relative;">
+                    <span class="about-badge"><i class="fas fa-star"></i> My Journey</span>
+                    <h2>From Dream to Reality</h2>
+                    <div class="about-story">
+                        <p>In <strong>2024</strong>, I had a vision. I saw so many incredible local businesses with 5-star reputations, loyal customers, and amazing products—but no website and no system to manage their growing customer base.</p>
+                        <div class="about-highlight"><i class="fas fa-quote-left"></i><p>I knew I could help. I dreamed of Illuminate Tech Studios—a place where businesses could finally have the online presence AND the customer management tools they deserve.</p></div>
+                        <p>Today, that dream is alive. I'm here to partner with businesses like yours—to listen, to create stunning websites, and to implement solutions that help you grow.</p>
+                    </div>
+                    <div style="margin-top: 30px;"><a href="#contact" class="btn btn-primary">Let's Bring Your Dream to Life</a></div>
+                </div>
+                <div class="about-image" style="position: relative;">
+                    <img src="https://via.placeholder.com/500x600/e6d9f2/1e1e2a?text=Dream+Big" alt="Eva's Journey">
+                    <div class="about-year"><span>2024<br>The Beginning</span></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SCROLLING BANNER -->
+        <div class="service-banner">
+            <div class="service-scroll">
+                <span><i class="fas fa-code"></i> Website Development</span>
+                <span><i class="fas fa-chart-line"></i> Digital Marketing</span>
+                <span><i class="fas fa-server"></i> Secure Hosting</span>
+                <span><i class="fas fa-paint-brush"></i> Branding & UI/UX</span>
+                <span><i class="fas fa-users"></i> CRM Solutions</span>
+                <span><i class="fas fa-headset"></i> Business Consultation</span>
+                <span><i class="fas fa-chart-pie"></i> Data Analytics</span>
+                <span><i class="fas fa-code"></i> Website Development</span>
+                <span><i class="fas fa-chart-line"></i> Digital Marketing</span>
+                <span><i class="fas fa-users"></i> CRM Solutions</span>
+                <span><i class="fas fa-headset"></i> Business Consultation</span>
+                <span><i class="fas fa-chart-pie"></i> Data Analytics</span>
+            </div>
+        </div>
+        
+        <!-- SERVICES: Website Development -->
+        <section id="services" class="services">
+            <h2 class="section-title">Website Development</h2>
+            <p class="section-subtitle">Stunning, high-performance websites tailored to your brand.</p>
+            <div class="services-grid">
+                <div class="service-card"><div class="service-icon"><i class="fas fa-code"></i></div><h3>Custom Websites</h3><p>Beautiful, responsive websites that convert visitors into customers. Delivered in 24 hours!</p></div>
+                <div class="service-card"><div class="service-icon"><i class="fas fa-chart-line"></i></div><h3>Digital Marketing</h3><p>SEO, social media management, and content that tells your brand's story.</p></div>
+                <div class="service-card"><div class="service-icon"><i class="fas fa-server"></i></div><h3>Secure Hosting</h3><p>Fast, reliable hosting for just R350/year with free SSL and CDN.</p></div>
+                <div class="service-card"><div class="service-icon"><i class="fas fa-paint-brush"></i></div><h3>Branding & UI/UX</h3><p>Memorable logos, style guides, and intuitive interfaces.</p></div>
+            </div>
+        </section>
+        
+        <!-- CONSULTATION SECTION -->
+        <section id="consultation" class="consultation">
+            <h2 class="section-title">Business Consultation</h2>
+            <p class="section-subtitle">Expert advice to help your business grow. Starting from under R250.</p>
+            <div class="consultation-grid">
+                <div class="consultation-card"><div class="consultation-icon"><i class="fas fa-headset"></i></div><h3>Quick Consult</h3><div class="consultation-price">R199 <span>per session</span></div><ul class="consultation-features"><li><i class="fas fa-check-circle"></i> 30-minute strategy call</li><li><i class="fas fa-check-circle"></i> Website review & recommendations</li><li><i class="fas fa-check-circle"></i> Actionable next steps</li></ul><a href="#contact" class="btn btn-consult" style="width:100%">Book Now →</a></div>
+                <div class="consultation-card"><div class="consultation-icon"><i class="fas fa-chalkboard-user"></i></div><h3>Deep Dive</h3><div class="consultation-price">R450 <span>per session</span></div><ul class="consultation-features"><li><i class="fas fa-check-circle"></i> 60-minute deep consultation</li><li><i class="fas fa-check-circle"></i> Complete business digital audit</li><li><i class="fas fa-check-circle"></i> Custom growth roadmap</li></ul><a href="#contact" class="btn btn-consult" style="width:100%">Book Now →</a></div>
+            </div>
+        </section>
+        
+        <!-- ANALYTICS SECTION -->
+        <section id="analytics" class="analytics">
+            <h2 class="section-title">Data Analytics Consultation</h2>
+            <p class="section-subtitle">Turn your data into actionable insights. Starting from under R500.</p>
+            <div class="analytics-grid">
+                <div class="analytics-card"><div class="analytics-icon"><i class="fas fa-chart-simple"></i></div><h3>Analytics Review</h3><div class="analytics-price">R399 <span>per report</span></div><ul class="analytics-features"><li><i class="fas fa-check-circle"></i> Google Analytics setup/audit</li><li><i class="fas fa-check-circle"></i> Traffic & behavior analysis</li><li><i class="fas fa-check-circle"></i> PDF report with recommendations</li></ul><a href="#contact" class="btn btn-analytics" style="width:100%">Get Analysis →</a></div>
+                <div class="analytics-card"><div class="analytics-icon"><i class="fas fa-chart-line"></i></div><h3>Business Analytics</h3><div class="analytics-price">R750 <span>per month</span></div><ul class="analytics-features"><li><i class="fas fa-check-circle"></i> Monthly analytics dashboard</li><li><i class="fas fa-check-circle"></i> Customer behavior insights</li><li><i class="fas fa-check-circle"></i> 1-hour monthly review call</li></ul><a href="#contact" class="btn btn-analytics" style="width:100%">Subscribe →</a></div>
+            </div>
+        </section>
+        
+        <!-- CRM SECTION -->
+        <section id="crm" class="crm">
+            <h2 class="section-title">CRM Solutions</h2>
+            <p class="section-subtitle">Powerful customer management systems starting from R3,000.</p>
+            <div class="crm-grid">
+                <div class="crm-card"><div class="crm-icon"><i class="fas fa-rocket"></i></div><h3>CRM Starter</h3><div class="crm-price">R3,000</div><ul class="crm-features"><li><i class="fas fa-check-circle"></i> Customer Database (500 contacts)</li><li><i class="fas fa-check-circle"></i> Contact Management</li><li><i class="fas fa-check-circle"></i> 1 Month Support</li></ul><a href="#contact" class="btn btn-outline" style="width:100%">Get Started</a></div>
+                <div class="crm-card" style="border:2px solid var(--pastel-violet);"><div class="crm-badge">Most Popular</div><div class="crm-icon"><i class="fas fa-chart-line"></i></div><h3>CRM Business</h3><div class="crm-price">R5,500</div><ul class="crm-features"><li><i class="fas fa-check-circle"></i> Unlimited Contacts</li><li><i class="fas fa-check-circle"></i> Advanced Sales Pipeline</li><li><i class="fas fa-check-circle"></i> Email & SMS Marketing</li></ul><a href="#contact" class="btn btn-primary" style="width:100%">Get Started</a></div>
+            </div>
+        </section>
+        
+        <!-- PRICING: Website Packages (brief) -->
+        <section id="pricing" class="pricing">
+            <h2 class="section-title">Website Packages</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card"><h3>Stellar Start</h3><div class="price">R1,500</div><ul class="pricing-features"><li><i class="fas fa-check"></i> 3-Page Website</li><li><i class="fas fa-check"></i> Contact Form</li><li><i class="fas fa-check"></i> Free Hosting</li></ul><a href="#contact" class="btn btn-outline" style="width:100%">Get Started</a></div>
+                <div class="pricing-card popular"><div class="popular-badge">Most Popular</div><h3>Galaxy Growth</h3><div class="price">R2,800</div><ul class="pricing-features"><li><i class="fas fa-check"></i> 5-7 Page Website</li><li><i class="fas fa-check"></i> Basic SEO Setup</li><li><i class="fas fa-check"></i> Free Hosting</li></ul><a href="#contact" class="btn btn-primary" style="width:100%">Get Started</a></div>
+                <div class="pricing-card"><h3>Universe Premium</h3><div class="price">R3,500</div><ul class="pricing-features"><li><i class="fas fa-check"></i> Full E-commerce Store</li><li><i class="fas fa-check"></i> Payment Gateway</li><li><i class="fas fa-check"></i> Free Hosting</li></ul><a href="#contact" class="btn btn-outline" style="width:100%">Get Started</a></div>
+            </div>
+        </section>
+        
+        <!-- =============================================== -->
+        <!-- OUR WORK SECTION WITH REAL IMAGES -->
+        <!-- =============================================== -->
+        <section id="portfolio" class="portfolio">
+            <h2 class="section-title">Our Work</h2>
+            <p class="section-subtitle">Real results for real businesses. Here's what we've accomplished together.</p>
+            <div class="portfolio-grid" id="portfolio-grid"></div>
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="#contact" class="btn btn-outline">Ready to be our next success story? <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </section>
+        
+        <!-- TESTIMONIALS -->
+        <section class="testimonials">
+            <h2 class="section-title">What Clients Say</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card"><p class="testimonial-text">Eva delivered our website in under 24 hours! The CRM system transformed how we manage customers. Our sales team is now 3x more efficient.</p><div class="testimonial-author"><div class="author-avatar">T</div><div><h4>Thabo Ndlovu</h4><p>CEO, Gauteng Tech Hub</p></div></div></div>
+                <div class="testimonial-card"><p class="testimonial-text">Her analytics consultation gave us insights we never had. Our conversion rate doubled in 2 months. Absolutely worth every rand!</p><div class="testimonial-author"><div class="author-avatar">A</div><div><h4>Anika Patel</h4><p>Marketing Lead, Safari Ventures</p></div></div></div>
+                <div class="testimonial-card"><p class="testimonial-text">The business consultation was eye-opening. Eva helped us identify gaps we didn't know existed. Now we have a clear growth roadmap.</p><div class="testimonial-author"><div class="author-avatar">R</div><div><h4>Ruan van der Merwe</h4><p>Founder, The Biltong Co.</p></div></div></div>
+            </div>
+        </section>
+        
+        <!-- FAQ -->
+        <section class="faq">
+            <h2 class="section-title">FAQs</h2>
+            <div class="faq-grid">
+                <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)">How does the process work? <i class="fas fa-plus"></i></div><div class="faq-answer">Choose a package, I'll guide you through a form to collect your business details, and your website is delivered within 24 hours!</div></div>
+                <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)">What's included in a consultation? <i class="fas fa-plus"></i></div><div class="faq-answer">Website review, actionable recommendations, and a follow-up summary. The Deep Dive includes a full digital audit and growth roadmap.</div></div>
+                <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)">How does analytics consultation work? <i class="fas fa-plus"></i></div><div class="faq-answer">I'll review your data, set up tracking if needed, and provide a clear report with actionable insights starting from R399.</div></div>
+                <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)">Can I bundle services? <i class="fas fa-plus"></i></div><div class="faq-answer">Absolutely! Many clients bundle website + CRM or consultation + analytics. Contact me for a custom package discount.</div></div>
+            </div>
+        </section>
+        
+        <!-- CONTACT -->
+        <section id="contact" class="contact">
+            <h2 class="section-title">Let's Bring Your Dream to Life</h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Let's Connect</h3>
+                    <p>I respond within 2 hours. Let's chat about your vision!</p>
+                    <div class="contact-details">
+                        <div class="contact-item"><i class="fas fa-envelope"></i><a href="mailto:evakhoza682@gmail.com">evakhoza682@gmail.com</a></div>
+                        <div class="contact-item"><i class="fas fa-phone"></i><a href="tel:+27659553626">065 955 3626</a></div>
+                        <div class="contact-item"><i class="fab fa-whatsapp"></i><a href="https://wa.me/27659553626">Chat on WhatsApp</a></div>
+                    </div>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h3>Send a Message</h3>
+                    <form id="contactForm" onsubmit="sendToWhatsApp(event)">
+                        <div class="form-group"><input type="text" id="name" placeholder="Your Name *" required></div>
+                        <div class="form-group"><input type="text" id="business" placeholder="Business Name"></div>
+                        <div class="form-group"><input type="email" id="email" placeholder="Email Address *" required></div>
+                        <div class="form-group"><input type="tel" id="phone" placeholder="Phone Number *" required></div>
+                        <div class="form-group"><select id="service"><option value="Galaxy Growth">Galaxy Growth (R2,800)</option><option value="CRM Business">CRM Business (R5,500)</option><option value="Consultation - Quick">Consultation - Quick (R199)</option><option value="Consultation - Deep Dive">Consultation - Deep Dive (R450)</option><option value="Analytics Review">Analytics Review (R399)</option><option value="Custom">Custom Bundle</option></select></div>
+                        <div class="form-group"><textarea id="message" rows="5" placeholder="Tell me about your project *" required></textarea></div>
+                        <button type="submit" class="btn btn-primary" style="width:100%"><i class="fab fa-whatsapp"></i> Send via WhatsApp</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <div class="footer-content">
+                <div class="footer-logo"><h2>Illuminate Tech Studios</h2><p>Eva Khoza • Dreamer & Designer</p></div>
+                <div class="footer-links"><a href="#home">Home</a><a href="#about">Story</a><a href="#services">Web</a><a href="#crm">CRM</a><a href="#consultation">Consult</a><a href="#analytics">Analytics</a><a href="#portfolio">Work</a><a href="#contact">Contact</a></div>
+                <div class="copyright"><p>© 2026 Illuminate Tech Studios. Dreams brought to light.</p></div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- MODAL FOR PROJECT DETAILS -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalImage" class="modal-image"></div>
+            <h2 id="modalTitle"></h2>
+            <p id="modalDescription"></p>
+            <div id="modalDetails"></div>
+            <a href="#contact" id="modalLink" style="display:inline-block; margin-top:20px; background: var(--pastel-violet); color:white; padding:10px 20px; border-radius:50px; text-decoration:none; text-align:center;">Let's Discuss Your Project →</a>
+        </div>
+    </div>
+    
+    <script>
+        // =========================================
+        // 3D BACKGROUND - ALIVE GEOMETRIC BUBBLES
+        // =========================================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf5f0fa);
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true });
+        const container = document.getElementById('canvas-container');
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+        
+        const colors = [
+            { r: 0.98, g: 0.95, b: 1.00 }, { r: 0.96, g: 0.92, b: 1.00 },
+            { r: 0.94, g: 0.90, b: 0.98 }, { r: 0.92, g: 0.96, b: 1.00 },
+            { r: 0.96, g: 0.94, b: 1.00 }, { r: 0.90, g: 0.85, b: 0.98 }
+        ];
+        
+        const bubbleCount = 40;
+        const bubbles = [];
+        for(let i = 0; i < bubbleCount; i++) {
+            const size = 0.8 + Math.random() * 2.5;
+            const geometry = new THREE.IcosahedronGeometry(size, 1);
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const material = new THREE.MeshPhongMaterial({
+                color: new THREE.Color(color.r, color.g, color.b),
+                emissive: new THREE.Color(color.r * 0.15, color.g * 0.15, color.b * 0.15),
+                transparent: true, opacity: 0.2 + Math.random() * 0.2,
+                shininess: 30, side: THREE.DoubleSide
+            });
+            const bubble = new THREE.Mesh(geometry, material);
+            const radius = 12 + Math.random() * 25;
+            const angle = Math.random() * Math.PI * 2;
+            const height = (Math.random() - 0.5) * 30;
+            bubble.position.x = Math.cos(angle) * radius;
+            bubble.position.z = Math.sin(angle) * radius;
+            bubble.position.y = height;
+            bubble.userData = {
+                angle: angle, radius: radius, speed: 0.002 + Math.random() * 0.003,
+                rotationSpeedX: (Math.random() - 0.5) * 0.01, rotationSpeedY: (Math.random() - 0.5) * 0.01,
+                floatSpeed: 0.005 + Math.random() * 0.01, floatOffset: Math.random() * Math.PI * 2
+            };
+            scene.add(bubble);
+            bubbles.push(bubble);
+        }
+        
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 800;
+        const starPositions = new Float32Array(starCount * 3);
+        for(let i = 0; i < starCount * 3; i += 3) {
+            starPositions[i] = (Math.random() - 0.5) * 150;
+            starPositions[i+1] = (Math.random() - 0.5) * 100;
+            starPositions[i+2] = (Math.random() - 0.5) * 100;
+        }
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc0b0d8, size: 0.12, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending }));
+        scene.add(stars);
+        
+        const ambientLight = new THREE.AmbientLight(0xa090b0);
+        scene.add(ambientLight);
+        const light1 = new THREE.PointLight(0xe6d9f2, 0.6, 80);
+        light1.position.set(15, 15, 20);
+        scene.add(light1);
+        const light2 = new THREE.PointLight(0xd0d9f0, 0.5, 80);
+        light2.position.set(-10, -10, 20);
+        scene.add(light2);
+        camera.position.z = 35;
+        
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            bubbles.forEach(bubble => {
+                bubble.userData.angle += bubble.userData.speed;
+                bubble.position.x = Math.cos(bubble.userData.angle) * bubble.userData.radius;
+                bubble.position.z = Math.sin(bubble.userData.angle) * bubble.userData.radius;
+                bubble.position.y += Math.sin(Date.now() * 0.001 * bubble.userData.floatSpeed + bubble.userData.floatOffset) * 0.01;
+                bubble.rotation.x += bubble.userData.rotationSpeedX;
+                bubble.rotation.y += bubble.userData.rotationSpeedY;
+                const scale = 1 + Math.sin(Date.now() * 0.002 + bubble.userData.angle) * 0.03;
+                bubble.scale.set(scale, scale, scale);
+            });
+            stars.rotation.y += 0.0002;
+            stars.rotation.x += 0.0001;
+            camera.position.x += (mouseX * 3 - camera.position.x) * 0.02;
+            camera.position.y += (-mouseY * 3 - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+        animate();
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // =========================================
+        // PORTFOLIO WITH REAL IMAGES
+        // =========================================
+        const projects = [
+            {
+                id: 1,
+                title: "Sweet Treats Bakery",
+                category: "Website + CRM Implementation",
+                description: "Complete digital transformation for a local artisanal bakery. Custom website with online ordering and integrated CRM.",
+                fullDescription: "Sweet Treats Bakery had a loyal local following but no online presence. I built a beautiful, mouth-watering website with a custom cake builder tool, integrated order form, and a CRM to track customer preferences and purchase history. The result? Online orders increased by 150% in just 3 months.",
+                imageUrl: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600&auto=format",
+                icon: "fa-cake-candles",
+                stats: [
+                    { number: "150%", label: "increase in online orders" },
+                    { number: "24h", label: "launch time" },
+                    { number: "50+", label: "new customers/month" }
+                ],
+                testimonial: "Eva transformed our business! Our website is beautiful and the CRM helps us remember every customer's favorite cake. - Sarah, Owner"
+            },
+            {
+                id: 2,
+                title: "Serenity Spa & Wellness",
+                category: "Booking System + Client Management",
+                description: "Online booking system and client management CRM for a luxury spa. Automated appointment reminders.",
+                fullDescription: "Serenity Spa needed a website and a system to manage appointments. I created a peaceful online experience with an easy booking system and a CRM to track client preferences. The site now handles 80% of bookings automatically, reducing admin time by 12 hours per week.",
+                imageUrl: "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=600&auto=format",
+                icon: "fa-spa",
+                stats: [
+                    { number: "80%", label: "online bookings" },
+                    { number: "12h", label: "admin saved weekly" },
+                    { number: "95%", label: "client satisfaction" }
+                ],
+                testimonial: "The booking system is a game-changer. Our reception team can focus on clients instead of phone calls. - Linda, Owner"
+            },
+            {
+                id: 3,
+                title: "Boutique Rose Fashion",
+                category: "E-commerce + Customer Loyalty CRM",
+                description: "Full e-commerce platform with integrated CRM tracking purchases, preferences, and loyalty points.",
+                fullDescription: "Boutique Rose wanted to expand online and manage their growing customer database. I built a beautiful e-commerce platform with integrated CRM that tracks customer purchases, size preferences, and loyalty points. Their repeat customer rate doubled from 20% to 42%.",
+                imageUrl: "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=600&auto=format",
+                icon: "fa-shirt",
+                stats: [
+                    { number: "42%", label: "repeat customer rate" },
+                    { number: "2x", label: "repeat customers" },
+                    { number: "Nationwide", label: "shipping expansion" }
+                ],
+                testimonial: "Our customers love the personalized experience. The CRM remembers their sizes and style preferences! - Thandi, Founder"
+            },
+            {
+                id: 4,
+                title: "Cafe Starlight",
+                category: "Website + Reservation Analytics",
+                description: "Restaurant website with live reservation system and data analytics dashboard to track peak hours and popular dishes.",
+                fullDescription: "Cafe Starlight needed a website and a system to manage reservations and gather customer insights. I created a dynamic site with live reservation system and a data analytics dashboard that tracks peak hours and popular items. They increased table turnover by 30% and reduced food waste by 15%.",
+                imageUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&auto=format",
+                icon: "fa-utensils",
+                stats: [
+                    { number: "30%", label: "table turnover increase" },
+                    { number: "15%", label: "food waste reduction" },
+                    { number: "200+", label: "reservations/month" }
+                ],
+                testimonial: "The analytics dashboard is a goldmine. We now know exactly when to staff extra waiters and which dishes to feature. - Mark, Manager"
+            },
+            {
+                id: 5,
+                title: "TechHub Consulting",
+                category: "Business Consultation + Analytics",
+                description: "Complete business digital audit and analytics setup for a B2B consulting firm.",
+                fullDescription: "TechHub Consulting had a website but no idea who was visiting or how to convert them. I conducted a deep-dive business consultation, set up proper Google Analytics with goal tracking, and provided a growth roadmap. Their lead conversion rate increased by 35%.",
+                imageUrl: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format",
+                icon: "fa-chart-line",
+                stats: [
+                    { number: "35%", label: "lead conversion increase" },
+                    { number: "Clear", label: "ROI tracking" },
+                    { number: "3-month", label: "growth roadmap" }
+                ],
+                testimonial: "We finally understand our customer journey. The analytics consultation paid for itself in the first month. - Thabo, CEO"
+            },
+            {
+                id: 6,
+                title: "HealthFit Gym",
+                category: "CRM + Member Management",
+                description: "Complete member management CRM with automated renewals, class bookings, and engagement tracking.",
+                fullDescription: "HealthFit Gym was struggling to manage member renewals and class attendance. I implemented a custom CRM that tracks memberships, sends automated renewal reminders, handles class bookings, and provides engagement analytics. Member retention improved by 40% and admin workload decreased by 20 hours per week.",
+                imageUrl: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format",
+                icon: "fa-dumbbell",
+                stats: [
+                    { number: "40%", label: "member retention increase" },
+                    { number: "20h", label: "admin saved weekly" },
+                    { number: "95%", label: "member satisfaction" }
+                ],
+                testimonial: "The CRM paid for itself in the first month. We've never been this organized! - Mike, Owner"
+            }
+        ];
+        
+        function loadPortfolio() {
+            const grid = document.getElementById('portfolio-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            projects.forEach(project => {
+                const statsHtml = project.stats.map(stat => `
+                    <div class="portfolio-stat">
+                        <div class="portfolio-stat-number">${stat.number}</div>
+                        <div class="portfolio-stat-label">${stat.label}</div>
+                    </div>
+                `).join('');
+                
+                grid.innerHTML += `
+                    <div class="portfolio-item" onclick="openProjectModal(${project.id})">
+                        <div class="portfolio-image" style="background-image: url('${project.imageUrl}'); background-size: cover; background-position: center;">
+                            <div class="portfolio-overlay">
+                                <div class="result-badge">✨ Real Results</div>
+                            </div>
+                        </div>
+                        <div class="portfolio-info">
+                            <div class="portfolio-category">${project.category}</div>
+                            <h3>${project.title}</h3>
+                            <p class="portfolio-desc">${project.description}</p>
+                            <div class="portfolio-stats">${statsHtml}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        function openProjectModal(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+            document.getElementById('modalImage').style.backgroundImage = `url('${project.imageUrl}')`;
+            document.getElementById('modalImage').style.backgroundSize = 'cover';
+            document.getElementById('modalImage').style.backgroundPosition = 'center';
+            document.getElementById('modalTitle').textContent = project.title;
+            document.getElementById('modalDescription').textContent = project.fullDescription;
+            const statsHtml = project.stats.map(stat => `<strong>${stat.number}</strong> ${stat.label}<br>`).join('');
+            const testimonialHtml = project.testimonial ? `<div style="margin-top:20px; padding:15px; background:rgba(200,180,220,0.2); border-radius:15px; font-style:italic;">“${project.testimonial}”</div>` : '';
+            document.getElementById('modalDetails').innerHTML = `
+                <div style="margin:20px 0;"><strong>📊 Key Results:</strong><br>${statsHtml}</div>
+                ${testimonialHtml}
+            `;
+            document.getElementById('modalLink').href = '#contact';
+            document.getElementById('projectModal').style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('projectModal').style.display = 'none';
+        }
+        
+        function toggleFAQ(el) {
+            el.classList.toggle('active');
+            const ans = el.nextElementSibling;
+            ans.classList.toggle('show');
+            const icon = el.querySelector('i');
+            if (icon.classList.contains('fa-plus')) {
+                icon.classList.remove('fa-plus');
+                icon.classList.add('fa-minus');
+            } else {
+                icon.classList.remove('fa-minus');
+                icon.classList.add('fa-plus');
+            }
+        }
+        
+        function sendToWhatsApp(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const business = document.getElementById('business').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const service = document.getElementById('service').value;
+            const message = document.getElementById('message').value;
+            const whatsappMessage = `*New Inquiry from ${name}*%0A%0A*Business:* ${business || 'Not provided'}%0A*Email:* ${email}%0A*Phone:* ${phone}%0A*Service:* ${service}%0A%0A*Message:*%0A${message}`;
+            window.open(`https://wa.me/27659553626?text=${whatsappMessage}`, '_blank');
+            alert('Thank you! Your message has been prepared for WhatsApp.');
+        }
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('projectModal');
+            if (event.target === modal) closeModal();
+        };
+        
+        document.addEventListener('DOMContentLoaded', loadPortfolio);
+    </script>
+</body>
+</html>
